@@ -1,0 +1,49 @@
+import os
+import shutil
+import mimetypes
+from datetime import datetime
+
+CATEGORIES = {
+    "Images": ["image"],
+    "Videos": ["video"],
+    "Audio": ["audio"],
+    "Documents": ["application/pdf", "text/plain",
+                  "application/msword",
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+    "Archives": ["application/zip", "application/x-tar"]
+}
+
+def categorize(file_path):
+    mime_type, _ = mimetypes.guess_type(file_path)
+    if not mime_type:
+        return "Others"
+
+    for category, types in CATEGORIES.items():
+        for t in types:
+            if mime_type.startswith(t) or mime_type == t:
+                return category
+
+    return "Others"
+
+def organize_folder(folder_path):
+    for filename in os.listdir(folder_path):
+        full_path = os.path.join(folder_path, filename)
+
+        if os.path.isdir(full_path):
+            continue
+
+        category = categorize(full_path)
+        cat_folder = os.path.join(folder_path, category)
+
+        if not os.path.exists(cat_folder):
+            os.makedirs(cat_folder)
+
+        shutil.move(full_path, os.path.join(cat_folder, filename))
+        print(f"Moved: {filename} -> {category}/")
+
+if __name__ == "__main__":
+    target = input("Enter folder path to organize: ").strip()
+    if os.path.exists(target):
+        organize_folder(target)
+    else:
+        print("Invalid folder.")
